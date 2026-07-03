@@ -2,6 +2,7 @@
   "name": "office-file-app-root",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix frontend run dev"
+    "dev": "npm --prefix frontend run dev",
+    "dev:pdf": "npm --prefix pdf/frontend run dev"
   }
 }
