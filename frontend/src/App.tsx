@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
-import WordPage from './features/word/WordPage'
-import PdfPage from './features/pdf/PdfPage'
+import WordPage from './word/WordPage'
+import PdfPage from './pdf/PdfPage'
 
 type Tab = 'word' | 'pdf'
 
