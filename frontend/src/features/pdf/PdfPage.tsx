@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import './App.css'
+import './pdf.css'
 
-type Status = 'idle' | 'loading' | 'ready' | 'error'
+type Status = 'idle' | 'ready' | 'error'
 
 interface PdfInfo {
   version: string
@@ -53,7 +53,7 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-export default function App() {
+export default function PdfPage() {
   const [status, setStatus] = useState<Status>('idle')
   const [samples, setSamples] = useState<SampleMeta[]>([])
   const [activeSample, setActiveSample] = useState<string | null>(null)
@@ -65,14 +65,13 @@ export default function App() {
   const inputRef = useRef<HTMLInputElement>(null)
   const objectUrlRef = useRef<string | null>(null)
 
-  // Revoke any previously created object URL to avoid leaks.
   const setObjectUrl = useCallback((url: string | null) => {
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current)
     objectUrlRef.current = url
   }, [])
 
   useEffect(() => {
-    fetch('/api/samples')
+    fetch('/api/pdf/samples')
       .then(r => r.json())
       .then((list: SampleMeta[]) => {
         setSamples(list)
@@ -89,7 +88,7 @@ export default function App() {
     setFileName(sample.label)
     setInfo(sample.info)
     setErrorMsg('')
-    setPdfUrl(`/api/samples/${sample.name}#toolbar=1&view=FitH`)
+    setPdfUrl(`/api/pdf/samples/${sample.name}#toolbar=1&view=FitH`)
     setStatus('ready')
   }, [setObjectUrl])
 
@@ -103,18 +102,16 @@ export default function App() {
     setFileName(file.name)
     setErrorMsg('')
 
-    // Render immediately from a local object URL — no round trip needed.
     const url = URL.createObjectURL(file)
     setObjectUrl(url)
     setPdfUrl(`${url}#toolbar=1&view=FitH`)
     setInfo(null)
     setStatus('ready')
 
-    // Fetch best-effort metadata from the backend in the background.
     const form = new FormData()
     form.append('file', file)
     try {
-      const res = await fetch('/api/info', { method: 'POST', body: form })
+      const res = await fetch('/api/pdf/info', { method: 'POST', body: form })
       const data = await res.json()
       if (res.ok) setInfo(data as PdfInfo)
     } catch {/* metadata is optional; preview already works */}
@@ -145,32 +142,21 @@ export default function App() {
     : []
 
   return (
-    <div className="layout">
+    <div className="pdf-page">
       <aside className="sidebar">
-        <div className="logo">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <text x="7" y="19" fontSize="7" fill="currentColor" stroke="none" fontWeight="700">PDF</text>
-          </svg>
-          <span>PDF&nbsp;Preview</span>
+        <div className="section">
+          <p className="section-label">Sample Documents</p>
+          {samples.map(s => (
+            <button
+              key={s.name}
+              className={`sample-btn ${activeSample === s.name ? 'active' : ''}`}
+              onClick={() => loadSample(s)}
+            >
+              {sampleIcon(s.icon)}
+              <span>{s.label}</span>
+            </button>
+          ))}
         </div>
-
-        {samples.length > 0 && (
-          <div className="section">
-            <p className="section-label">Sample Documents</p>
-            {samples.map(s => (
-              <button
-                key={s.name}
-                className={`sample-btn ${activeSample === s.name ? 'active' : ''}`}
-                onClick={() => loadSample(s)}
-              >
-                {sampleIcon(s.icon)}
-                <span>{s.label}</span>
-              </button>
-            ))}
-          </div>
-        )}
 
         <div className="section">
           <p className="section-label">Upload</p>

@@ -1,12 +1,13 @@
-/* Layout */
-.layout {
+/* PDF preview page — all rules scoped under .pdf-page */
+
+.pdf-page {
   display: flex;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
 }
 
 /* Sidebar */
-.sidebar {
+.pdf-page .sidebar {
   width: 260px;
   flex-shrink: 0;
   background: #1e293b;
@@ -18,23 +19,13 @@
   overflow-y: auto;
 }
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 18px;
-  font-weight: 600;
-  color: #f8fafc;
-  padding: 0 4px;
-}
-
-.section {
+.pdf-page .section {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.section-label {
+.pdf-page .section-label {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -44,7 +35,7 @@
   margin-bottom: 4px;
 }
 
-.sample-btn {
+.pdf-page .sample-btn {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -60,11 +51,11 @@
   transition: background 0.15s, color 0.15s;
 }
 
-.sample-btn:hover { background: rgba(30,58,95,.13); color: #e2e8f0; }
-.sample-btn.active { background: #b91c1c; color: #fef2f2; }
+.pdf-page .sample-btn:hover { background: rgba(120,30,30,.30); color: #e2e8f0; }
+.pdf-page .sample-btn.active { background: #b91c1c; color: #fef2f2; }
 
 /* Drop zone */
-.drop-zone {
+.pdf-page .drop-zone {
   border: 2px dashed #475569;
   border-radius: 12px;
   padding: 24px 16px;
@@ -78,18 +69,18 @@
   color: #94a3b8;
 }
 
-.drop-zone:hover,
-.drop-zone.dragging {
+.pdf-page .drop-zone:hover,
+.pdf-page .drop-zone.dragging {
   border-color: #ef4444;
   background: rgba(239,68,68,.08);
   color: #fca5a5;
 }
 
-.drop-zone p { font-size: 13px; line-height: 1.4; }
-.drop-zone .sub { font-size: 11px; color: #64748b; }
-.drop-zone strong { color: #fca5a5; }
+.pdf-page .drop-zone p { font-size: 13px; line-height: 1.4; }
+.pdf-page .drop-zone .sub { font-size: 11px; color: #64748b; }
+.pdf-page .drop-zone strong { color: #fca5a5; }
 
-.hint {
+.pdf-page .hint {
   font-size: 11px;
   line-height: 1.5;
   color: #64748b;
@@ -97,7 +88,7 @@
 }
 
 /* Preview area */
-.preview-area {
+.pdf-page .preview-area {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -106,7 +97,7 @@
 }
 
 /* Metadata bar */
-.info-bar {
+.pdf-page .info-bar {
   flex-shrink: 0;
   background: #ffffff;
   border-bottom: 1px solid #d1d5db;
@@ -116,7 +107,7 @@
   gap: 10px;
 }
 
-.info-title {
+.pdf-page .info-title {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -125,27 +116,27 @@
   color: #111827;
 }
 
-.meta-grid {
+.pdf-page .meta-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 28px;
 }
 
-.meta-cell {
+.pdf-page .meta-cell {
   display: flex;
   flex-direction: column;
   gap: 1px;
   min-width: 0;
 }
 
-.meta-key {
+.pdf-page .meta-key {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #9ca3af;
 }
 
-.meta-val {
+.pdf-page .meta-val {
   font-size: 13px;
   color: #1f2937;
   max-width: 260px;
@@ -154,14 +145,14 @@
   white-space: nowrap;
 }
 
-.meta-pending {
+.pdf-page .meta-pending {
   font-size: 12px;
   color: #9ca3af;
   font-style: italic;
 }
 
 /* PDF stage */
-.pdf-stage {
+.pdf-page .pdf-stage {
   flex: 1;
   padding: 20px;
   overflow: hidden;
@@ -169,7 +160,7 @@
   justify-content: center;
 }
 
-.pdf-frame {
+.pdf-page .pdf-frame {
   width: 100%;
   max-width: 900px;
   height: 100%;
@@ -180,7 +171,7 @@
 }
 
 /* Empty / loading / error states */
-.empty-state {
+.pdf-page .empty-state {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -192,9 +183,9 @@
   text-align: center;
 }
 
-.empty-state.error { color: #ef4444; }
+.pdf-page .empty-state.error { color: #ef4444; }
 
-.spinner {
+.pdf-page .spinner {
   width: 40px;
   height: 40px;
   border: 3px solid #cbd5e1;
@@ -203,11 +194,9 @@
   animation: spin 0.8s linear infinite;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
-
 /* Responsive */
 @media (max-width: 720px) {
-  .layout { flex-direction: column; }
-  .sidebar { width: 100%; height: auto; }
-  .meta-val { max-width: 160px; }
+  .pdf-page { flex-direction: column; }
+  .pdf-page .sidebar { width: 100%; height: auto; }
+  .pdf-page .meta-val { max-width: 160px; }
 }
