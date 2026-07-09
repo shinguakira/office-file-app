@@ -34,16 +34,15 @@ var pdfWhitepaper []byte
 var pdfLetter []byte
 
 type SampleMeta struct {
-	Name  string       `json:"name"`
-	Label string       `json:"label"`
-	Icon  string       `json:"icon"`
-	Info  *pdfinfo.Info `json:"info,omitempty"`
+	Name string        `json:"name"`
+	Icon string        `json:"icon"`
+	Info *pdfinfo.Info `json:"info,omitempty"`
 }
 
 var docxSamples = []SampleMeta{
-	{Name: "report.docx", Label: "Business Report", Icon: "chart"},
-	{Name: "minutes.docx", Label: "Meeting Minutes", Icon: "users"},
-	{Name: "resume.docx", Label: "Resume / CV", Icon: "person"},
+	{Name: "report.docx", Icon: "chart"},
+	{Name: "minutes.docx", Icon: "users"},
+	{Name: "resume.docx", Icon: "person"},
 }
 
 var docxData = map[string][]byte{
@@ -52,10 +51,10 @@ var docxData = map[string][]byte{
 	"resume.docx":  docxResume,
 }
 
-var pdfSampleDefs = []struct{ Name, Label, Icon string }{
-	{"report.pdf", "Business Report", "chart"},
-	{"whitepaper.pdf", "Technical Whitepaper", "doc"},
-	{"letter.pdf", "Business Letter", "mail"},
+var pdfSampleDefs = []struct{ Name, Icon string }{
+	{"report.pdf", "chart"},
+	{"whitepaper.pdf", "doc"},
+	{"letter.pdf", "mail"},
 }
 
 var pdfData = map[string][]byte{
@@ -155,7 +154,7 @@ func handlePdfSamples(w http.ResponseWriter, r *http.Request) {
 	out := make([]SampleMeta, 0, len(pdfSampleDefs))
 	for _, s := range pdfSampleDefs {
 		info := pdfinfo.Extract(pdfData[s.Name])
-		out = append(out, SampleMeta{Name: s.Name, Label: s.Label, Icon: s.Icon, Info: &info})
+		out = append(out, SampleMeta{Name: s.Name, Icon: s.Icon, Info: &info})
 	}
 	writeJSON(w, http.StatusOK, out)
 }

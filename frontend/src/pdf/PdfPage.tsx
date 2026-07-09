@@ -17,7 +17,6 @@ interface PdfInfo {
 
 interface SampleMeta {
   name: string
-  label: string
   icon: string
   info: PdfInfo
 }
@@ -85,7 +84,7 @@ export default function PdfPage() {
   const loadSample = useCallback((sample: SampleMeta) => {
     setObjectUrl(null)
     setActiveSample(sample.name)
-    setFileName(sample.label)
+    setFileName(sample.name)
     setInfo(sample.info)
     setErrorMsg('')
     setPdfUrl(`/api/pdf/samples/${sample.name}#toolbar=1&view=FitH`)
@@ -153,7 +152,7 @@ export default function PdfPage() {
               onClick={() => loadSample(s)}
             >
               {sampleIcon(s.icon)}
-              <span>{s.label}</span>
+              <span>{s.name}</span>
             </button>
           ))}
         </div>

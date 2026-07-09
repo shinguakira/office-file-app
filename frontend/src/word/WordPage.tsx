@@ -5,7 +5,6 @@ type Status = 'idle' | 'loading' | 'done' | 'error'
 
 interface SampleMeta {
   name: string
-  label: string
   icon: string
 }
 
@@ -59,7 +58,7 @@ export default function WordPage() {
 
   const loadSample = useCallback(async (sample: SampleMeta) => {
     setActiveSample(sample.name)
-    setFileName(sample.label)
+    setFileName(sample.name)
     setStatus('loading')
     setHtml('')
     setErrorMsg('')
@@ -125,7 +124,7 @@ export default function WordPage() {
               onClick={() => loadSample(s)}
             >
               {sampleIcon(s.icon)}
-              <span>{s.label}</span>
+              <span>{s.name}</span>
             </button>
           ))}
         </div>
