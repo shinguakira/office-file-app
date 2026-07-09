@@ -21,11 +21,9 @@ office-file-app/
 │   │   └── docx.go              .docx (OOXML) → HTML 変換（標準ライブラリのみ）
 │   ├── pdfinfo/
 │   │   └── pdfinfo.go           .pdf メタデータ抽出（純 Go・best-effort）
-│   └── samples/                 コンパイル時に go:embed で埋め込むサンプル
-│       ├── docx/                report / minutes / resume .docx
-│       ├── pdf/                 report / whitepaper / letter .pdf
-│       └── gen/
-│           └── main.go          PDF サンプル生成器（//go:build ignore・手動実行）
+│   └── samples/                 go:embed で埋め込むサンプル（実ファイル）
+│       ├── docx/                *.docx サンプル群
+│       └── pdf/                 *.pdf サンプル群
 │
 ├── frontend/                    React + Vite — :5173
 │   ├── vite.config.ts           dev プロキシ /api → :8080
@@ -77,14 +75,11 @@ npm run dev
 
 > 初回は `cd frontend && npm install` が必要です。
 
-### PDF サンプルの再生成
+### サンプルの追加・差し替え
 
-サンプル PDF は生成器から作られます（正しい xref オフセット・非圧縮）。
-
-```sh
-cd backend
-go run samples/gen/main.go   # → samples/pdf/*.pdf を再生成
-```
+`backend/samples/docx/` または `backend/samples/pdf/` にファイルを置くだけです。
+一覧はフォルダ内容から動的に生成されるため（`go:embed` + ディレクトリ読み取り）、
+コード変更は不要です（バックエンドの再ビルドのみ）。
 
 ## API
 

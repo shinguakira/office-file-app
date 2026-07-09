@@ -2,65 +2,31 @@ package main
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"io"
+	"io/fs"
 	"log"
 	"net/http"
+	"sort"
 	"strings"
 
 	"office-preview/converter"
 	"office-preview/pdfinfo"
 )
 
-// ---- embedded sample documents (compiled in at build time) ----------------
+// Sample files live under samples/docx and samples/pdf and are embedded whole
+// at build time — drop a file in the folder and it shows up as a sample.
+//
+//go:embed samples/docx
+var docxFS embed.FS
 
-//go:embed samples/docx/report.docx
-var docxReport []byte
-
-//go:embed samples/docx/minutes.docx
-var docxMinutes []byte
-
-//go:embed samples/docx/resume.docx
-var docxResume []byte
-
-//go:embed samples/pdf/report.pdf
-var pdfReport []byte
-
-//go:embed samples/pdf/whitepaper.pdf
-var pdfWhitepaper []byte
-
-//go:embed samples/pdf/letter.pdf
-var pdfLetter []byte
+//go:embed samples/pdf
+var pdfFS embed.FS
 
 type SampleMeta struct {
 	Name string        `json:"name"`
-	Icon string        `json:"icon"`
 	Info *pdfinfo.Info `json:"info,omitempty"`
-}
-
-var docxSamples = []SampleMeta{
-	{Name: "report.docx", Icon: "chart"},
-	{Name: "minutes.docx", Icon: "users"},
-	{Name: "resume.docx", Icon: "person"},
-}
-
-var docxData = map[string][]byte{
-	"report.docx":  docxReport,
-	"minutes.docx": docxMinutes,
-	"resume.docx":  docxResume,
-}
-
-var pdfSampleDefs = []struct{ Name, Icon string }{
-	{"report.pdf", "chart"},
-	{"whitepaper.pdf", "doc"},
-	{"letter.pdf", "mail"},
-}
-
-var pdfData = map[string][]byte{
-	"report.pdf":     pdfReport,
-	"whitepaper.pdf": pdfWhitepaper,
-	"letter.pdf":     pdfLetter,
 }
 
 func main() {
@@ -99,10 +65,35 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	json.NewEncoder(w).Encode(v)
 }
 
+// listNames returns sorted regular-file names directly under dir in fsys.
+func listNames(fsys fs.FS, dir string) []string {
+	entries, err := fs.ReadDir(fsys, dir)
+	if err != nil {
+		return nil
+	}
+	names := make([]string, 0, len(entries))
+	for _, e := range entries {
+		if !e.IsDir() {
+			names = append(names, e.Name())
+		}
+	}
+	sort.Strings(names)
+	return names
+}
+
+// safeName rejects path traversal / subpaths in a sample file name.
+func safeName(name string) bool {
+	return name != "" && !strings.Contains(name, "/") && !strings.Contains(name, "..")
+}
+
 // ---- Word (docx) handlers -------------------------------------------------
 
 func handleDocxSamples(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, docxSamples)
+	out := make([]SampleMeta, 0)
+	for _, n := range listNames(docxFS, "samples/docx") {
+		out = append(out, SampleMeta{Name: n})
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func handleDocxSamplePreview(w http.ResponseWriter, r *http.Request) {
@@ -111,8 +102,8 @@ func handleDocxSamplePreview(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid name"})
 		return
 	}
-	data, ok := docxData[name]
-	if !ok {
+	data, err := docxFS.ReadFile("samples/docx/" + name)
+	if err != nil {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "sample not found"})
 		return
 	}
@@ -151,10 +142,14 @@ func handleDocxConvert(w http.ResponseWriter, r *http.Request) {
 // ---- PDF handlers ---------------------------------------------------------
 
 func handlePdfSamples(w http.ResponseWriter, r *http.Request) {
-	out := make([]SampleMeta, 0, len(pdfSampleDefs))
-	for _, s := range pdfSampleDefs {
-		info := pdfinfo.Extract(pdfData[s.Name])
-		out = append(out, SampleMeta{Name: s.Name, Icon: s.Icon, Info: &info})
+	out := make([]SampleMeta, 0)
+	for _, n := range listNames(pdfFS, "samples/pdf") {
+		data, err := pdfFS.ReadFile("samples/pdf/" + n)
+		if err != nil {
+			continue
+		}
+		info := pdfinfo.Extract(data)
+		out = append(out, SampleMeta{Name: n, Info: &info})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -165,8 +160,8 @@ func handlePdfSampleFile(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid name"})
 		return
 	}
-	data, ok := pdfData[name]
-	if !ok {
+	data, err := pdfFS.ReadFile("samples/pdf/" + name)
+	if err != nil {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "sample not found"})
 		return
 	}
@@ -205,9 +200,4 @@ func handlePdfInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, pdfinfo.Extract(data))
-}
-
-// safeName rejects path traversal / subpaths in a sample file name.
-func safeName(name string) bool {
-	return name != "" && !strings.Contains(name, "/") && !strings.Contains(name, "..")
 }
