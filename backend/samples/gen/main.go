@@ -30,12 +30,12 @@ type block struct {
 type builder struct{ blocks []block }
 
 func main() {
-	if err := os.MkdirAll("samples", 0o755); err != nil {
+	if err := os.MkdirAll("samples/pdf", 0o755); err != nil {
 		panic(err)
 	}
-	write("samples/report.pdf", buildReport())
-	write("samples/whitepaper.pdf", buildWhitepaper())
-	write("samples/letter.pdf", buildLetter())
+	write("samples/pdf/report.pdf", buildReport())
+	write("samples/pdf/whitepaper.pdf", buildWhitepaper())
+	write("samples/pdf/letter.pdf", buildLetter())
 }
 
 func write(path string, data []byte) {

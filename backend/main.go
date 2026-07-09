@@ -15,22 +15,22 @@ import (
 
 // ---- embedded sample documents (compiled in at build time) ----------------
 
-//go:embed samples/report.docx
+//go:embed samples/docx/report.docx
 var docxReport []byte
 
-//go:embed samples/minutes.docx
+//go:embed samples/docx/minutes.docx
 var docxMinutes []byte
 
-//go:embed samples/resume.docx
+//go:embed samples/docx/resume.docx
 var docxResume []byte
 
-//go:embed samples/report.pdf
+//go:embed samples/pdf/report.pdf
 var pdfReport []byte
 
-//go:embed samples/whitepaper.pdf
+//go:embed samples/pdf/whitepaper.pdf
 var pdfWhitepaper []byte
 
-//go:embed samples/letter.pdf
+//go:embed samples/pdf/letter.pdf
 var pdfLetter []byte
 
 type SampleMeta struct {
