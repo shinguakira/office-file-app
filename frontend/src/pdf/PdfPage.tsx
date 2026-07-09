@@ -17,34 +17,15 @@ interface PdfInfo {
 
 interface SampleMeta {
   name: string
-  icon: string
   info: PdfInfo
 }
 
-const ICON_CHART = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
-    <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
-  </svg>
-)
-const ICON_DOC = (
+const ICON_FILE = (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-    <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+    <polyline points="14 2 14 8 20 8"/>
   </svg>
 )
-const ICON_MAIL = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>
-    <polyline points="22,6 12,13 2,6"/>
-  </svg>
-)
-
-function sampleIcon(icon: string) {
-  if (icon === 'chart') return ICON_CHART
-  if (icon === 'mail') return ICON_MAIL
-  return ICON_DOC
-}
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -151,7 +132,7 @@ export default function PdfPage() {
               className={`sample-btn ${activeSample === s.name ? 'active' : ''}`}
               onClick={() => loadSample(s)}
             >
-              {sampleIcon(s.icon)}
+              {ICON_FILE}
               <span>{s.name}</span>
             </button>
           ))}

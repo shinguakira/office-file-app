@@ -37,12 +37,13 @@
 
 .word-page .sample-btn {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
   background: transparent;
   border: none;
   color: #94a3b8;
   font-size: 13px;
+  line-height: 1.35;
   padding: 8px 10px;
   border-radius: 8px;
   cursor: pointer;
@@ -50,6 +51,9 @@
   width: 100%;
   transition: background 0.15s, color 0.15s;
 }
+
+.word-page .sample-btn svg { flex-shrink: 0; margin-top: 1px; }
+.word-page .sample-btn span { min-width: 0; overflow-wrap: anywhere; }
 
 .word-page .sample-btn:hover { background: rgba(30,58,95,.35); color: #e2e8f0; }
 .word-page .sample-btn.active { background: #1d4ed8; color: #eff6ff; }
